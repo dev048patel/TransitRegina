@@ -58,7 +58,7 @@ export default function RouteManager() {
             <ServiceNoticeCard />
 
             {/* Buses today: routes with no bus for 10 min, buses missing or stopped mid-route */}
-            <LiveFleetCard fleet={live.fleet} error={live.error} counts={live.counts} inactiveBuses={live.inactiveBuses} />
+            <LiveFleetCard fleet={live.fleet} error={live.error} counts={live.counts} inactiveBuses={live.inactiveBuses} heldBuses={live.heldBuses} />
 
             {/* Search */}
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4">

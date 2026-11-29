@@ -111,6 +111,14 @@ function compassDirection(heading: number): string {
     return dirs[Math.round(heading / 45) % 8];
 }
 
+/** How see-through a missing bus is drawn (out of the feed 20+ minutes, shown where it was last seen) */
+const MISSING_OPACITY = 0.5;
+
+function lastSeenText(secondsAgo: number): string {
+    const min = Math.floor(secondsAgo / 60);
+    return min < 1 ? 'last seen under a minute ago' : `last seen ${min} min ago`;
+}
+
 /** One small labelled fact on the bus card */
 function BusStat({ label, value }: { label: string; value: React.ReactNode }) {
     return (
@@ -177,12 +185,16 @@ export default function LiveBusMarker({ bus, color, selected, zoom, onSelect, on
         draw(latest.current.position, latest.current.heading); // catch up on motion before the marker existed
     }, [draw, initial.icon]);
 
+    // Out of the feed for 20+ minutes: faded where it was last seen, so riders can tell it isn't reporting
+    const lastSeen = bus.missing ? lastSeenText(bus.last_seen_ago_s ?? 0) : null;
+
     return (
         <>
         <Marker
             position={initial.position}
             icon={initial.icon}
-            title={`Bus #${bus.bus_id} — Route ${bus.route_num} (${bus.line_name})`}
+            opacity={bus.missing ? MISSING_OPACITY : 1}
+            title={`Bus #${bus.bus_id} — Route ${bus.route_num} (${bus.line_name})${lastSeen ? ` — ${lastSeen}` : ''}`}
             zIndex={BUS_Z_BASE + bus.bus_id}
             onLoad={handleLoad}
             onUnmount={() => setMarker(null)}
@@ -228,6 +240,11 @@ export default function LiveBusMarker({ bus, color, selected, zoom, onSelect, on
                                 </span>
                             } />
                         </div>
+                        {lastSeen && (
+                            <div style={{ marginTop: '6px', fontSize: '11px', color: '#5f6368' }}>
+                                Not reporting · {lastSeen}
+                            </div>
+                        )}
                     </div>
                 </InfoWindow>
             )}

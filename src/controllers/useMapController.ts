@@ -172,11 +172,12 @@ export const useMapController = (): MapControllerOutput => {
             cache.set(bus.bus_id, { bus, missCount: 0 });
           }
 
-          // Increment missCount for buses NOT in the response; evict stale ones
+          // Increment missCount for buses NOT in the response; evict stale ones. A missing bus the server
+          // was keeping is gone as soon as the server stops sending it (an hour out of the feed).
           for (const [id, entry] of cache) {
             if (!freshIds.has(id)) {
               entry.missCount++;
-              if (entry.missCount > MAX_MISS) {
+              if (entry.bus.missing || entry.missCount > MAX_MISS) {
                 cache.delete(id); // Bus has been missing too long — remove it
               }
             }
@@ -187,7 +188,7 @@ export const useMapController = (): MapControllerOutput => {
           if (!liveTimed.current) { liveTimed.current = true; trackTiming('live_feed', pollStarted); }
           failedPolls.current = 0;
           setLiveDown(false);
-          emptyPolls.current = data.length ? 0 : emptyPolls.current + 1;
+          emptyPolls.current = data.some(b => !b.missing) ? 0 : emptyPolls.current + 1;   // missing buses aren't reporting
           setNoBusesReporting(emptyPolls.current >= 4);   // about 6 seconds of empty answers
         } else {
           failedPolls.current++;

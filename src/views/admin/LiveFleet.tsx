@@ -1,8 +1,9 @@
 /**
  * LiveFleet.tsx — Transit Regina  [VIEW — MVC]
  * On the admin Service page: today's buses from the live feed. The card sums it up and lists the
- * inactive buses (missing from the feed, or stopped mid-route, for 10+ minutes); LiveRouteBadge is the
- * "Live today" column of the routes table.
+ * inactive buses (missing from the feed for 10+ minutes, or stopped mid-route for 20+), then the buses
+ * on their break at a stop (out of the feed, held up to 20 minutes before they count as missing);
+ * LiveRouteBadge is the "Live today" column of the routes table.
  */
 import { Bus } from 'lucide-react';
 import type { FleetBus, FleetRoute, FleetSnapshot } from '../../controllers/admin/useLiveFleetController';
@@ -25,6 +26,7 @@ export function LiveRouteBadge({ route }: { route?: FleetRoute }) {
         <div className="flex flex-col">
             <span><Badge tone="good">Live · {route.buses} bus{route.buses === 1 ? '' : 'es'}</Badge></span>
             {route.stopped > 0 && <span className="text-xs text-amber-700 mt-0.5">{route.stopped} stopped mid-route</span>}
+            {route.held > 0 && <span className="text-xs text-gray-500 mt-0.5">{route.held} on a break</span>}
         </div>
     );
 }
@@ -35,14 +37,16 @@ function why(b: FleetBus): string {
         : `Not moving since ${time(b.since)} (${mins(b.since)} min), away from the route's ends`;
 }
 
-export default function LiveFleetCard({ fleet, error, counts, inactiveBuses }: {
+export default function LiveFleetCard({ fleet, error, counts, inactiveBuses, heldBuses }: {
     fleet: FleetSnapshot | null; error: string | null;
-    counts: { routesLive: number; routesInactive: number; routesTotal: number; moving: number; layover: number; inactive: number; offRoute: number };
+    counts: { routesLive: number; routesInactive: number; routesTotal: number; moving: number; layover: number; onBreak: number; inactive: number; offRoute: number };
     inactiveBuses: FleetBus[];
+    heldBuses: FleetBus[];
 }) {
     if (!fleet && !error) return null;
+    const off = fleet?.inactiveAfterMin ?? 10, hold = fleet?.holdMin ?? 20, gap = fleet?.breakAfterMin ?? 2;
     return (
-        <Card title="Buses today" about={`From the live feed, checked every 15 seconds. A route is inactive after ${fleet?.inactiveAfterMin ?? 10} minutes with no bus on it; a bus is inactive after ${fleet?.inactiveAfterMin ?? 10} minutes missing from the feed or standing still away from its route's ends.`}
+        <Card title="Buses today" about={`From the live feed, checked every 15 seconds. The feed leaves buses out for a minute or so all day. A bus out of it for over ${gap} minutes while at one of its route's stops is on a break: it keeps its route live until ${hold} minutes out of the feed, when it counts as missing. The map shows it where it was last seen, as usual for those ${hold} minutes, then faded, and takes it off an hour after it left the feed. Anywhere else a bus is missing after ${off} minutes out of the feed, and stopped after ${hold} minutes standing still away from its route's ends. A route is inactive after ${off} minutes with no bus on it.`}
             action={fleet && <Badge tone={fleet.feedOk ? 'good' : 'bad'}>{fleet.feedOk ? 'Feed answering' : 'Feed not answering'}</Badge>}>
             <div className="px-5 py-4 space-y-3 text-sm">
                 {error && <p role="alert" className="text-red-700">Could not load the live buses: {error}</p>}
@@ -57,6 +61,7 @@ export default function LiveFleetCard({ fleet, error, counts, inactiveBuses }: {
                         <span className={counts.routesInactive ? 'text-red-700' : ''}><strong className="tabular-nums">{counts.routesInactive}</strong> inactive</span>
                         <span><strong className="tabular-nums">{counts.moving}</strong> buses moving</span>
                         <span><strong className="tabular-nums">{counts.layover}</strong> on a layover</span>
+                        <span><strong className="tabular-nums">{counts.onBreak}</strong> on a break</span>
                         <span className={counts.inactive ? 'text-red-700' : ''}><strong className="tabular-nums">{counts.inactive}</strong> buses inactive</span>
                         {counts.offRoute > 0 && <span className="text-slate-500">{counts.offRoute} off route</span>}
                         {fleet.trackingSince && <span className="text-xs text-slate-500">tracking since {time(fleet.trackingSince)}</span>}
@@ -82,6 +87,25 @@ export default function LiveFleetCard({ fleet, error, counts, inactiveBuses }: {
                     </ul>
                 )}
                 {fleet && !inactiveBuses.length && fleet.buses.length > 0 && <p className="text-xs text-slate-500">No inactive buses.</p>}
+                {heldBuses.length > 0 && (
+                    <ul aria-label="Buses on a break" className="border-t border-slate-100 pt-3 divide-y divide-slate-50">
+                        {heldBuses.map(b => (
+                            <li key={b.busId} className="flex items-start gap-3 py-2">
+                                <Bus size={16} className="flex-none mt-0.5 text-slate-400" aria-hidden="true" />
+                                <div className="min-w-0">
+                                    <div className="font-medium text-slate-900">
+                                        Bus {b.busId} · Route {b.route}{b.line ? ` ${b.line}` : ''}
+                                        <span className="ml-2"><Badge tone="neutral">On a break</Badge></span>
+                                    </div>
+                                    <div className="text-xs text-slate-500">
+                                        Out of the feed at a stop since {time(b.since)} ({mins(b.since)} min); missing after {hold} min ·{' '}
+                                        <a href={`https://www.google.com/maps?q=${b.lat},${b.lng}`} target="_blank" rel="noopener noreferrer" className="underline">where it is</a>
+                                    </div>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                )}
             </div>
         </Card>
     );

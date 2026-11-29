@@ -7,6 +7,7 @@ This file is Backend Part, where all the logic is implemented. ( Answer API call
 import { Request, Response } from 'express';
 import { TransitService } from '../models/services/TransitService';
 import { RealTimeService } from '../models/services/RealTimeService';
+import { LiveFleetService } from '../models/services/LiveFleetService';
 import { ArriveByService } from '../models/services/ArriveByService';
 import { StopPredictionService } from '../models/services/StopPredictionService';
 import { WalkRouteService } from '../models/services/WalkRouteService';
@@ -67,8 +68,8 @@ export const getColors = async (req: Request, res: Response) => {
 // getLiveBuses : handle the request to get live bus positions.
 export const getLiveBuses = async (req: Request, res: Response) => {
     try {
-        const liveData = await RealTimeService.getLiveBuses();
-        res.json(liveData);
+        // Plus the buses on their break at a stop, which the feed leaves out for a while
+        res.json(LiveFleetService.withHeld(await RealTimeService.getLiveBuses()));
     } catch (error) {
         // The feed (TransitLive) failed, not us: the map keeps showing its last positions
         res.status(502).json({ error: 'Failed to fetch live buses' });

@@ -353,6 +353,8 @@ export const MapView: React.FC<MapViewProps> = ({
               scaledSize: isLoaded ? new google.maps.Size(stopIcon.width, stopIcon.height) : undefined,
               anchor: isLoaded ? new google.maps.Point(stopIcon.anchorX, stopIcon.anchorY) : undefined,
             }}
+            // In front of the buses, so a bus waiting at a stop doesn't cover it
+            zIndex={ABOVE_BUSES_Z}
             onClick={() => handleStopClick(stop)}
           />
         ))}
@@ -389,7 +391,7 @@ export const MapView: React.FC<MapViewProps> = ({
           <Marker
             position={selectedPlaceMarker.location}
             title={selectedPlaceMarker.name}
-            zIndex={ABOVE_BUSES_Z}
+            zIndex={ABOVE_BUSES_Z + 1}
             icon={{
               url: placePin.url,
               scaledSize: isLoaded ? new google.maps.Size(placePin.width, placePin.height) : undefined,

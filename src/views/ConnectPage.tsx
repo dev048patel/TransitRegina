@@ -11,7 +11,7 @@
 import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, MotionConfig, useScroll } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ArrowUpRight, Bus, Database, Monitor, Navigation, Map, Clock, Route, Server, Smile, Heart } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, BookOpen, Bus, Database, Monitor, Navigation, Map, Clock, Route, Server, Smile, Heart } from 'lucide-react';
 import TransitBackground from './landing/TransitBackground';
 import IndependenceNotice from './components/IndependenceNotice';
 import { MapDemo } from './landing/sections/FeatureDemos';
@@ -159,6 +159,9 @@ export default function ConnectPage() {
                                     Our portfolios
                                 </a>
                             </div>
+                            <Link to="/founders" className="mt-5 inline-flex items-center gap-2 text-base font-bold text-[#003DA5] no-underline hover:underline">
+                                <BookOpen size={18} /> Or walk into our library, in 3D <ArrowRight size={16} />
+                            </Link>
                         </motion.div>
 
                         {/* The two of us, as transit passes */}

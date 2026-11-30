@@ -5,7 +5,7 @@
  For every page it writes the right title, description, canonical address, social preview and
  structured data into the head. The directory pages (every route and stop) and the About, Privacy and
  Terms pages also get their full content in the body, rendered from the same React components the
- app uses, so what search engines read is exactly what people see. The homepage and the team pages get
+ app uses, so what search engines read is exactly what people see. The homepage, the team pages and the founders' library get
  the same words from the same data as plain HTML (scripts/snapshots.ts), as their screens only run in a
  browser. The app then starts as usual and takes over the page.
 
@@ -29,7 +29,7 @@ import { RoutesIndexPage, RoutePage, StopPage } from '../src/views/directory/Dir
 import LegalPage from '../src/views/LegalPage';
 import { ROUTES, SERVED_STOPS, stopInfo } from '../src/models/services/TransitDirectory';
 import { HOME_META, MAP_META, PRIVATE_PREFIXES, STATIC_META, SITE_URL, headTags, metaForPath, routeMeta, routesIndexMeta, stopMeta, teamMeta, type PageMeta } from '../src/models/seo/pageMeta';
-import { connectSnapshot, homeSnapshot, teamSnapshot } from './snapshots';
+import { connectSnapshot, foundersSnapshot, homeSnapshot, teamSnapshot } from './snapshots';
 import { primeTimetable, type RouteTimetable } from '../src/models/services/TimetableService';
 import { TEAM } from '../src/models/data/team';
 import { TRANSIT_DATA_DATE } from '../src/models/data/transitDataDate';
@@ -94,6 +94,7 @@ for (const s of SERVED_STOPS) {
 for (const p of ['/about', '/privacy', '/terms']) write(STATIC_META[p], render(p));
 write(STATIC_META['/connect'], connectSnapshot());
 for (const person of TEAM) write(teamMeta(person), teamSnapshot(person));
+write(STATIC_META['/founders'], foundersSnapshot());
 
 /* The app-only pages: just the app, kept out of search results (vercel.json sends /admin/* to /admin) */
 for (const p of PRIVATE_PREFIXES) write(metaForPath(p)!);

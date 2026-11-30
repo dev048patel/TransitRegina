@@ -59,7 +59,7 @@ test('every address the app has is a pre-rendered page, so none of them is a 404
     const paths = [...app.matchAll(/<Route\s+path="(\/[^"]*)"/g)].map(m => m[1]);
     assert.ok(paths.length > 10, 'read the routes from App.tsx');
     // What scripts/prerender.tsx writes, plus /landing, which vercel.json redirects
-    const prerendered = ['/', '/map', '/routes', '/routes/:slug', '/stops/:slug', '/about', '/privacy', '/terms', '/connect', '/connect/:slug', ...PRIVATE_PREFIXES];
+    const prerendered = ['/', '/map', '/routes', '/routes/:slug', '/stops/:slug', '/about', '/privacy', '/terms', '/connect', '/connect/:slug', '/founders', ...PRIVATE_PREFIXES];
     for (const p of paths) assert.ok(prerendered.includes(p) || vercel.redirects.some(r => r.source === p), `${p} has no page: add it to scripts/prerender.tsx`);
 });
 

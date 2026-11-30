@@ -49,6 +49,7 @@ const ForgotPasswordPage = React.lazy(() => import('./views/auth/ForgotPasswordP
 const ResetPasswordPage = React.lazy(() => import('./views/auth/ResetPasswordPage'));
 const ConnectPage = React.lazy(() => import('./views/ConnectPage'));
 const TeamMemberPage = React.lazy(() => import('./views/TeamMemberPage'));
+const FoundersLibraryPage = React.lazy(() => import('./views/founders/FoundersLibraryPage'));
 const LegalPage = React.lazy(() => import('./views/LegalPage'));
 const AdminLayout = React.lazy(() => import('./views/layouts/AdminLayout'));
 const AdminHome = React.lazy(() => import('./views/admin/AdminHome'));
@@ -210,6 +211,9 @@ function AppRoutes() {
                 <Route path="/connect" element={<ConnectPage />} />
                 {/* Each person's own portfolio page */}
                 <Route path="/connect/:slug" element={<TeamMemberPage />} />
+
+                {/* ── The founders' library: both portfolios as a 3D room of books ── */}
+                <Route path="/founders" element={<FoundersLibraryPage />} />
 
                 {/* ── Public: who runs the site, privacy and terms ─────── */}
                 <Route path="/about" element={<LegalPage page="about" />} />

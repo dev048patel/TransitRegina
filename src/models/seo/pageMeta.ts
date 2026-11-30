@@ -210,6 +210,13 @@ export const STATIC_META: Record<string, PageMeta> = {
             about: ref(ORG_ID), mentions: [ref(personId(FOUNDERS.dev.slug)), ref(personId(FOUNDERS.nirjar.slug))],
         })],
     },
+    '/founders': {
+        path: '/founders', title: "The Founders' Library | Transit Regina",
+        description: `The portfolios of ${FOUNDERS.dev.name} and ${FOUNDERS.nirjar.name}, founders of Transit Regina, as a 3D library: what each built, other projects, work and honours.`,
+        jsonLd: [webPage('CollectionPage', '/founders', "The Founders' Library", {
+            about: ref(ORG_ID), mentions: [ref(personId(FOUNDERS.dev.slug)), ref(personId(FOUNDERS.nirjar.slug))],
+        })],
+    },
 };
 
 /** Portfolio pages */
